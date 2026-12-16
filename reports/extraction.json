@@ -1,0 +1,8 @@
+{
+  "source": "https://archive.ics.uci.edu/static/public/697/predict+students+dropout+and+academic+success.zip",
+  "access": "HTTPS",
+  "extracted_at": "2026-12-14T21:58:22.713718+00:00",
+  "sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae",
+  "bytes": 533230,
+  "license": "CC BY 4.0"
+}

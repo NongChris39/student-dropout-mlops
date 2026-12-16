@@ -1,0 +1,242 @@
+# Student Dropout MLOps
+
+**Yves Christian Nonguierma — AEC en intelligence artificielle, Cégep de Sainte-Foy**  
+Projet intégrateur : préparation d'une solution d'IA pour la mise en production.
+
+## 1. Objectif et périmètre
+
+Prototype pédagogique de classification binaire du décrochage étudiant et de démonstration d'un cycle de vie MLOps : extraction, préparation, entraînement, versionnage, service REST, tests, observabilité, détection de dérive, réentraînement et rollback.
+
+La classe `1` correspond à `Dropout`; la classe `0` regroupe `Graduate` et `Enrolled`. La classe 0 ne signifie donc pas nécessairement une réussite académique finale. Les variables incluent les résultats des deux semestres : le modèle ne convient pas à une prédiction dès l'inscription. L'absence de dates individuelles de décrochage empêche également de garantir une prédiction prospective à la fin de la première année.
+
+Ce prototype n'est pas destiné à des décisions réelles concernant des étudiants. Les biais, la validité temporelle et la généralisation à d'autres établissements restent à étudier. Utiliser uniquement les données publiques de démonstration.
+
+## 2. Données et préparation
+
+Source : Realinho, V., Vieira Martins, M., Machado, J., Baptista, L. (2021). *Predict Students' Dropout and Academic Success*. UCI Machine Learning Repository.
+
+- DOI : https://doi.org/10.24432/C5MC89
+- Dataset : https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success
+- Licence : [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Données statiques d'un établissement portugais. Transformations : nettoyage des noms de colonnes, recodage binaire de la cible et création de trois caractéristiques (taux d'approbation de chaque semestre et différence entre les notes semestrielles).
+
+| Indicateur | Valeur |
+|---|---:|
+| Étudiants | 4 424 |
+| Variables d'entrée brutes | 36 |
+| Décrocheurs (1) | 1 421 |
+| Non-décrocheurs observés (0) | 3 003 |
+| Valeurs manquantes et doublons dans les données brutes | 0 |
+| Train / Validation / Test | 2 654 / 885 / 885 |
+
+Le split stratifié utilise la graine 42. Les transformations incluent imputation, standardisation et encodage catégoriel One-Hot, ajustés uniquement sur Train. Les trois caractéristiques dérivées sont calculées dans le pipeline du modèle. Les taux d'approbation indéfinis (dénominateur nul) sont imputés.
+
+SHA-256 du CSV officiel utilisé : `3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae`.
+
+La taille de 4 424 observations est inférieure au repère de 5 000 cité dans les documents de cours; l'acceptation de cette exception par l'enseignant reste à confirmer.
+
+## 3. Architecture
+
+```mermaid
+flowchart LR
+    UCI[UCI] --> I[Extraction et validation]
+    I --> P[Preparation et split]
+    P --> T[Entrainement sklearn]
+    T --> M[MLflow Registry]
+    M --> A[FastAPI]
+    A --> L[Logs JSON]
+    L --> E[Evidently]
+    P --> E
+    A --> PR[Prometheus]
+    PR --> G[Grafana]
+    Git[Git et DVC] -. Versionnage .-> I
+    Git -. Code .-> T
+```
+
+Python 3.12, Pandas, scikit-learn, MLflow avec SQLite, Git/DVC, FastAPI, Docker Compose, Prometheus, Grafana, Evidently, Ruff, Pytest et GitHub Actions.
+
+## 4. Installation et démarrage (Windows PowerShell)
+
+Prérequis : Python 3.12, Git, Docker Desktop avec Docker Compose et accès HTTPS à la source UCI. Depuis la racine du projet, sur une **nouvelle installation** :
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+Copy-Item .env.example .env
+# Modifier le mot de passe Grafana dans .env avant de démarrer les services.
+docker compose up -d --build --wait mlflow
+python -m src.pipeline --promote
+docker compose up -d --wait api prometheus grafana
+Invoke-RestMethod http://localhost:8000/health
+```
+
+Le pipeline exécute l'extraction, la préparation, les six essais de modèles (trois régressions logistiques, trois Random Forest), la sélection par F1 sur Validation, l'évaluation sur Test et l'enregistrement dans MLflow. `--promote` associe le modèle sélectionné à l'alias `champion`. Le numéro de version dépend du registre utilisé : une installation neuve ne reproduit pas nécessairement les numéros historiques V1 et V2.
+
+En cas d'indisponibilité de la source UCI, récupérer le CSV officiel et utiliser :
+
+```powershell
+python -m src.pipeline --csv "C:\chemin\data.csv" --promote
+```
+
+Pour une installation existante dont le champion est déjà enregistré, ne pas relancer l'entraînement simplement pour démarrer l'application :
+
+```powershell
+docker compose up -d --build --wait
+```
+
+## 5. Services et utilisation
+
+| Service | URL locale | Rôle |
+|---|---|---|
+| MLflow | http://localhost:5000 | Expériences, hyperparamètres, métriques et registre des modèles |
+| FastAPI / Swagger | http://localhost:8000/docs | Service REST de prédiction |
+| Prometheus | http://localhost:9090 | Collecte et stockage des métriques |
+| Grafana | http://localhost:3000 | Tableaux de bord provisionnés |
+
+L'API expose `GET /health`, `GET /schema`, `POST /predict` et `GET /metrics`. `/schema` indique les 36 variables numériques ou codes catégoriels attendus. `/predict` retourne la classe, le score de décrochage, la version du modèle et l'identifiant de la requête. Le seuil de décision est 0,5; le score n'a pas fait l'objet d'une validation de calibration.
+
+```powershell
+Invoke-RestMethod http://localhost:8000/health
+python -m src.replay --limit 100
+docker compose logs --tail 20 api
+```
+
+Le replay soumet un lot étiqueté issu du Test et calcule les performances du modèle effectivement servi. Il ne constitue pas une évaluation sur une population réelle et indépendante de production. Les métriques exposées à Prometheus incluent la disponibilité, les requêtes, les erreurs, la latence, le CPU, la mémoire, les distributions des sorties, la version active et les performances sur lot étiqueté. Les distributions d'entrée sont analysées dans Evidently. Les logs JSON sont consultables avec Docker Compose et corrélables par `request_id`.
+
+Les ports sont liés à l'interface locale. Les prédictions détaillées (`reports/predictions.jsonl`), les données et les artefacts MLflow sont conservés localement et ne doivent pas être publiés dans Git.
+
+## 6. Résultats validés localement (16 décembre 2026)
+
+Deux campagnes de six configurations chacune ont été réalisées. Les modèles retenus sont deux Random Forest à 150 arbres. La V2 limite la profondeur à 15 et fixe `min_samples_leaf=2`, contre une profondeur illimitée et une observation par feuille pour la V1.
+
+| Métrique | Random Forest V1 | Random Forest V2 |
+|---|---:|---:|
+| F1 Train | 100,00 % | 90,27 % |
+| F1 Validation | 81,85 % | 82,18 % |
+| Écart F1 Train–Validation | 18,15 pts | 8,10 pts |
+| Accuracy Test | 88,93 % | 89,15 % |
+| Précision Test | 87,50 % | 87,90 % |
+| Rappel Test | 76,41 % | 76,76 % |
+| F1 Test | 81,58 % | 81,95 % |
+| ROC-AUC Test | 93,52 % | 93,73 % |
+| F1 via API (replay de 100 observations) | 83,58 % | 84,85 % |
+
+Le choix repose sur le F1 de Validation; le Test a été réutilisé pour la comparaison descriptive des deux campagnes. L'écart Train–Validation a diminué d'environ 55,4 % en valeur relative, tandis que les gains de performance restent modestes et leur significativité n'a pas été établie. La V2 est le champion local validé. Une reconstruction Docker a conservé le registre et le champion.
+
+Rapports historiques : `reports/model_v1/`, `reports/model_v2/` et `reports/rollback/`.
+
+## 7. Data Drift et maintien
+
+```powershell
+python -m src.drift --predictions reports/predictions.jsonl
+python -m src.drift
+Invoke-Item reports/drift.html
+```
+
+La première commande compare les requêtes enregistrées à Train. La seconde simule une baisse de quatre points des notes moyennes des deux semestres, bornée à zéro. Les rapports HTML et JSON sont générés dans `reports/`; chaque exécution écrase les rapports de dérive courants. Les dossiers historiques permettent de conserver les scénarios validés.
+
+| Scénario validé | Variables avec dérive | Dérive globale |
+|---|---:|---|
+| Train / Test original | 0/36 (0 %) | Non |
+| Train / Test modifié | 2/36 (5,56 %) | Oui |
+| Train / 228 requêtes API de démonstration | 19/36 (52,78 %) | Oui |
+
+Seuil global : 5 % des variables, soit au moins deux variables sur 36. Les critères statistiques par variable dépendent de la configuration Evidently, du type et de la taille des échantillons. Un événement `WARNING` est émis lorsqu'une dérive est détectée lors de l'exécution du module; aucune exécution périodique n'a été mise en place.
+
+Le test de robustesse sur V1 compare les mêmes 885 observations avant et après perturbation : F1 de 81,58 à 82,42 %, précision de 87,50 à 83,15 %, rappel de 76,41 à 81,69 %, ROC-AUC de 93,52 à 92,49 %. Les classes historiques ont été conservées pour isoler la perturbation des entrées. Cela ne démontre pas une dérive de performance réelle en production. Les requêtes de démonstration ne sont pas nécessairement représentatives.
+
+En cas d'alerte, vérifier les données, les variables affectées et les performances sur des observations nouvellement étiquetées avant de décider d'un réentraînement. Aucun réentraînement automatique n'est déclenché par l'alerte.
+
+## 8. Réentraînement, promotion et rollback
+
+Les hyperparamètres sont regroupés en tête de `src/training.py`. Pour entraîner une version candidate sur les données existantes :
+
+```powershell
+python -m src.training
+```
+
+Pour rafraîchir les données et réexécuter le pipeline sans promotion :
+
+```powershell
+python -m src.pipeline --refresh
+```
+
+La source étant statique, le rafraîchissement peut ne rien changer. Sauvegarder les rapports existants avant toute nouvelle campagne. Comparer les métriques de Validation dans MLflow, vérifier la qualité et la version des données, puis choisir explicitement la version `READY` à promouvoir.
+
+Exemple historique de promotion V2 et rollback V1 (adapter les numéros au registre actuel) :
+
+```powershell
+python -m src.registry 2
+docker compose restart api
+docker compose up -d --wait api
+Invoke-RestMethod http://localhost:8000/health
+# Rollback
+python -m src.registry 1
+docker compose restart api
+docker compose up -d --wait api
+Invoke-RestMethod http://localhost:8000/health
+python -m src.replay --limit 100
+```
+
+Le rollback local vers V1 a reproduit les cinq métriques du premier replay. La V2 a ensuite été restaurée et vérifiée par FastAPI et Prometheus. Le changement de modèle nécessite un redémarrage de l'API; il n'est pas sans interruption.
+
+## 9. Versionnage et reproductibilité
+
+- Git : code, configurations, documentation et métadonnées DVC.
+- DVC : suivi du CSV brut (`data/raw/data.csv.dvc`). Le cache est local; aucun remote DVC n'a été configuré.
+- MLflow : paramètres, métriques, artefacts et versions des modèles. Le manifeste SHA-256 relie les expériences aux données. Les expériences initiales précèdent le premier commit Git; la traçabilité du commit ne peut pas être reconstituée rétroactivement.
+
+```powershell
+Get-FileHash data/raw/data.csv -Algorithm SHA256
+dvc status
+```
+
+Sur une installation neuve, `scripts/version_data.ps1` permet d'initialiser/actualiser le suivi DVC. Les données originales sont récupérables depuis UCI et leur empreinte peut être vérifiée. Un ancien état n'est restaurable par `dvc checkout` que si son contenu existe dans le cache ou dans un remote accessible.
+
+Notebook d'exploration : `notebooks/01_exploration.ipynb`. Sélectionner le noyau Python 3.12 de l'environnement `.venv`.
+
+## 10. Tests et CI/CD
+
+```powershell
+python -m ruff check .
+python -m pytest --cov=src --cov-report=term-missing --cov-report=html -q
+Invoke-Item htmlcov/index.html
+```
+
+Bilan local du 16 décembre 2026 : 15 tests réussis, aucune violation Ruff, 359 instructions couvertes sur 445 (80,67 %, affiché 81 %). Les avertissements sont des dépréciations de dépendances. `pipeline.py` et `replay.py` ne sont pas couverts par les tests automatisés locaux; le replay a été exécuté manuellement et le pipeline complet reste à vérifier dans la CI depuis un environnement neuf.
+
+Le workflow `.github/workflows/ci-cd.yml` prévoit sur push et pull request ciblant `main` : installation, lint, tests et couverture (seuil CI configuré de 50 %), build Docker, pipeline ML complet, démarrage des services, healthcheck, replay, drift et export des rapports/logs. Le runner GitHub hébergé sert d'environnement de test éphémère.
+
+Le job `deploy-local` prévoit un déploiement persistant après un push sur `main` et une CI réussie. Il exige un runner dédié et de confiance avec le label `dropout-deploy`, Git, Bash, Docker Compose, un clone persistant et les variables `DEPLOY_DIR` (chemin absolu) et `DEPLOY_LOCAL=true`. Ne pas activer ce job avant la configuration et la validation de cet environnement. Utiliser un dépôt privé et une machine dédiée/isolée pour le runner auto-hébergé; ne pas y exécuter de PR non approuvées. Le déploiement local automatisé entraîne et promeut le gagnant de la campagne; ce comportement de démonstration ne remplace pas un processus d'approbation de production.
+
+**Statut :** configuration CI/CD présente, mais exécutions sur GitHub et déploiement persistant automatisé encore à valider. La reconstruction et le déploiement Docker locaux, eux, sont validés.
+
+## 11. Publication et arrêt
+
+Créer un dépôt GitHub vide. Vérifier les fichiers à versionner et les exclusions avant le premier commit. Le script `scripts/publish.ps1` est prévu pour la publication; vérifier sa configuration et son contenu avant exécution. Ne publier ni secrets, ni journaux de prédictions détaillés, ni cache DVC, ni base MLflow locale.
+
+```powershell
+git status --short
+git ls-files --others --exclude-standard
+git check-ignore .env mlflow/tracking.db data/raw/data.csv reports/predictions.jsonl data/processed/train.csv
+```
+
+Pour arrêter les services locaux :
+
+```powershell
+docker compose down
+```
+
+Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver. Le registre MLflow est conservé dans le dossier `mlflow/`; les volumes Grafana et Prometheus conservent leurs données.
+
+## 12. Livrables
+
+- `src/`, `tests/`, `scripts/`, `monitoring/` : code et configurations.
+- `notebooks/` : exploration des données.
+- `reports/` : rapports agrégés, matrices de confusion et preuves des validations.
+- `docs/` : dossier de conception, rapport technique et présentation (versions finales à compléter avec les preuves de CI/CD).
+
+La publication GitHub, la validation du workflow distant, la finalisation des documents et la vidéo de démonstration restent à effectuer.

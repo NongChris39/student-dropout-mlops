@@ -1,0 +1,181 @@
+{
+  "selected": "forest",
+  "version": "2",
+  "promoted": false,
+  "selection": "F1 validation, seuil 0.5",
+  "trials": [
+    {
+      "family": "logistic",
+      "params": {
+        "C": 0.5,
+        "max_iter": 1500
+      },
+      "validation": {
+        "accuracy": 0.8836158192090395,
+        "precision": 0.8421052631578947,
+        "recall": 0.7859649122807018,
+        "f1": 0.8130671506352087,
+        "roc_auc": 0.9250760233918129
+      },
+      "run_id": "ebb093fe7aff4f198c2cc7b336cb99df"
+    },
+    {
+      "family": "logistic",
+      "params": {
+        "C": 2,
+        "max_iter": 1500
+      },
+      "validation": {
+        "accuracy": 0.8813559322033898,
+        "precision": 0.8409090909090909,
+        "recall": 0.7789473684210526,
+        "f1": 0.8087431693989071,
+        "roc_auc": 0.9238654970760234
+      },
+      "run_id": "c1d011d0eb0c4168a455505844b8f201"
+    },
+    {
+      "family": "logistic",
+      "params": {
+        "C": 5,
+        "max_iter": 1500
+      },
+      "validation": {
+        "accuracy": 0.8813559322033898,
+        "precision": 0.8461538461538461,
+        "recall": 0.7719298245614035,
+        "f1": 0.8073394495412844,
+        "roc_auc": 0.9228830409356725
+      },
+      "run_id": "ec68663b02b541d888b91a5c96b1635f"
+    },
+    {
+      "family": "forest",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 8,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "class_weight": null,
+        "n_jobs": 2
+      },
+      "validation": {
+        "accuracy": 0.888135593220339,
+        "precision": 0.8842975206611571,
+        "recall": 0.7508771929824561,
+        "f1": 0.8121442125237192,
+        "roc_auc": 0.9215555555555557
+      },
+      "run_id": "019c5f3e8ca44977bd274e4a936c58cf"
+    },
+    {
+      "family": "forest",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 15,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "class_weight": null,
+        "n_jobs": 2
+      },
+      "validation": {
+        "accuracy": 0.8926553672316384,
+        "precision": 0.8830645161290323,
+        "recall": 0.7684210526315789,
+        "f1": 0.8217636022514071,
+        "roc_auc": 0.9272807017543859
+      },
+      "run_id": "a8beeb9805774f9d9f9f75ff7790417d"
+    },
+    {
+      "family": "forest",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 20,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "class_weight": null,
+        "n_jobs": 2
+      },
+      "validation": {
+        "accuracy": 0.8870056497175142,
+        "precision": 0.8714859437751004,
+        "recall": 0.7614035087719299,
+        "f1": 0.8127340823970037,
+        "roc_auc": 0.9279649122807017
+      },
+      "run_id": "edce2cbed09240b1a2018615119fc905"
+    }
+  ],
+  "models": [
+    {
+      "family": "logistic",
+      "params": {
+        "C": 0.5,
+        "max_iter": 1500
+      },
+      "validation": {
+        "accuracy": 0.8836158192090395,
+        "precision": 0.8421052631578947,
+        "recall": 0.7859649122807018,
+        "f1": 0.8130671506352087,
+        "roc_auc": 0.9250760233918129
+      },
+      "run_id": "ebb093fe7aff4f198c2cc7b336cb99df",
+      "test": {
+        "accuracy": 0.8915254237288136,
+        "precision": 0.8821138211382114,
+        "recall": 0.7640845070422535,
+        "f1": 0.8188679245283019,
+        "roc_auc": 0.9352194698975884
+      },
+      "confusion_matrix": [
+        [
+          572,
+          29
+        ],
+        [
+          67,
+          217
+        ]
+      ]
+    },
+    {
+      "family": "forest",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 15,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "class_weight": null,
+        "n_jobs": 2
+      },
+      "validation": {
+        "accuracy": 0.8926553672316384,
+        "precision": 0.8830645161290323,
+        "recall": 0.7684210526315789,
+        "f1": 0.8217636022514071,
+        "roc_auc": 0.9272807017543859
+      },
+      "run_id": "a8beeb9805774f9d9f9f75ff7790417d",
+      "test": {
+        "accuracy": 0.8915254237288136,
+        "precision": 0.8790322580645161,
+        "recall": 0.7676056338028169,
+        "f1": 0.8195488721804511,
+        "roc_auc": 0.9373169131260106
+      },
+      "confusion_matrix": [
+        [
+          571,
+          30
+        ],
+        [
+          66,
+          218
+        ]
+      ]
+    }
+  ],
+  "data_sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae"
+}

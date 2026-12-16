@@ -1,0 +1,157 @@
+{
+  "selected": "forest",
+  "version": "1",
+  "promoted": true,
+  "selection": "F1 validation, seuil 0.5",
+  "trials": [
+    {
+      "family": "logistic",
+      "params": {
+        "C": 0.1
+      },
+      "validation": {
+        "accuracy": 0.8836158192090395,
+        "precision": 0.85546875,
+        "recall": 0.7684210526315789,
+        "f1": 0.8096118299445472,
+        "roc_auc": 0.9269122807017545
+      },
+      "run_id": "8a98a705cf784d6480d7f3b18c236045"
+    },
+    {
+      "family": "logistic",
+      "params": {
+        "C": 1
+      },
+      "validation": {
+        "accuracy": 0.8847457627118644,
+        "precision": 0.8426966292134831,
+        "recall": 0.7894736842105263,
+        "f1": 0.8152173913043478,
+        "roc_auc": 0.9244093567251462
+      },
+      "run_id": "a99237f19fff453aa6f2d333cd074a33"
+    },
+    {
+      "family": "logistic",
+      "params": {
+        "C": 10
+      },
+      "validation": {
+        "accuracy": 0.880225988700565,
+        "precision": 0.8455598455598455,
+        "recall": 0.7684210526315789,
+        "f1": 0.8051470588235294,
+        "roc_auc": 0.9223742690058478
+      },
+      "run_id": "63c8dc9da7214071a829772b63633f41"
+    },
+    {
+      "family": "forest",
+      "params": {
+        "max_depth": 5
+      },
+      "validation": {
+        "accuracy": 0.8836158192090395,
+        "precision": 0.9026548672566371,
+        "recall": 0.7157894736842105,
+        "f1": 0.7984344422700587,
+        "roc_auc": 0.9179122807017546
+      },
+      "run_id": "8d70287c22e04a16af81a1ad0ff0ba97"
+    },
+    {
+      "family": "forest",
+      "params": {
+        "max_depth": 10
+      },
+      "validation": {
+        "accuracy": 0.8892655367231639,
+        "precision": 0.8847736625514403,
+        "recall": 0.7543859649122807,
+        "f1": 0.8143939393939394,
+        "roc_auc": 0.9221052631578947
+      },
+      "run_id": "21ffcf6ea0d142fab11821940ed03a47"
+    },
+    {
+      "family": "forest",
+      "params": {
+        "max_depth": null
+      },
+      "validation": {
+        "accuracy": 0.8892655367231639,
+        "precision": 0.8666666666666667,
+        "recall": 0.775438596491228,
+        "f1": 0.8185185185185185,
+        "roc_auc": 0.9260672514619883
+      },
+      "run_id": "93d4a1987ff24214a560fe3ec44cde7a"
+    }
+  ],
+  "models": [
+    {
+      "family": "logistic",
+      "params": {
+        "C": 1
+      },
+      "validation": {
+        "accuracy": 0.8847457627118644,
+        "precision": 0.8426966292134831,
+        "recall": 0.7894736842105263,
+        "f1": 0.8152173913043478,
+        "roc_auc": 0.9244093567251462
+      },
+      "run_id": "a99237f19fff453aa6f2d333cd074a33",
+      "test": {
+        "accuracy": 0.8858757062146893,
+        "precision": 0.8674698795180723,
+        "recall": 0.7605633802816901,
+        "f1": 0.8105065666041276,
+        "roc_auc": 0.934832790419723
+      },
+      "confusion_matrix": [
+        [
+          568,
+          33
+        ],
+        [
+          68,
+          216
+        ]
+      ]
+    },
+    {
+      "family": "forest",
+      "params": {
+        "max_depth": null
+      },
+      "validation": {
+        "accuracy": 0.8892655367231639,
+        "precision": 0.8666666666666667,
+        "recall": 0.775438596491228,
+        "f1": 0.8185185185185185,
+        "roc_auc": 0.9260672514619883
+      },
+      "run_id": "93d4a1987ff24214a560fe3ec44cde7a",
+      "test": {
+        "accuracy": 0.8892655367231639,
+        "precision": 0.875,
+        "recall": 0.7640845070422535,
+        "f1": 0.8157894736842105,
+        "roc_auc": 0.9352194698975884
+      },
+      "confusion_matrix": [
+        [
+          570,
+          31
+        ],
+        [
+          67,
+          217
+        ]
+      ]
+    }
+  ],
+  "data_sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae"
+}

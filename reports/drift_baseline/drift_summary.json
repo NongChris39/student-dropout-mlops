@@ -1,0 +1,7 @@
+{
+  "drift_share": 0.05,
+  "number_of_columns": 36,
+  "number_of_drifted_columns": 0,
+  "share_of_drifted_columns": 0.0,
+  "dataset_drift": false
+}
