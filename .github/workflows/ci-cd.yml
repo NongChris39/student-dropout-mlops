@@ -1,70 +1,80 @@
+
 name: CI-CD
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
   test-and-smoke:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -r requirements.txt
-      - run: ruff check src tests
-      - run: pytest --cov=src --cov-report=xml --cov-report=term --cov-fail-under=50
-      - run: docker compose up -d --build --wait mlflow
-      - run: python -m src.pipeline --promote
-      - run: docker compose up -d --wait api prometheus grafana
-      - run: curl --fail http://localhost:8000/health
-      - run: python -m src.replay --limit 30
-      - run: python -m src.drift
-      - uses: actions/upload-artifact@v4
+
+      - name: Installation des dependances
+        run: pip install -r requirements.txt
+
+      - name: Qualite du code
+        run: ruff check src tests
+
+      - name: Tests et couverture
+        run: pytest --cov=src --cov-report=xml --cov-report=term --cov-fail-under=50
+
+      - name: Construction Docker et MLflow
+        run: docker compose up -d --build --wait mlflow
+
+      - name: Pipeline ML
+        run: python -m src.pipeline --promote
+
+      - name: Deploiement en environnement de test
+        run: docker compose up -d --wait api prometheus grafana
+
+      - name: Verification API
+        run: curl --fail http://localhost:8000/health
+
+      - name: Test des predictions
+        run: python -m src.replay --limit 30
+
+      - name: Simulation du Data Drift
+        run: python -m src.drift
+
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: test-reports
           path: |
             coverage.xml
-            reports/*.json
-            reports/*.csv
-            reports/*.png
-            reports/*.html
-      - if: always()
+            reports/metrics.json
+            reports/metrics.csv
+            reports/confusion_*.png
+            reports/extraction.json
+            reports/quality.json
+            reports/production_metrics.json
+            reports/drift.json
+            reports/drift.html
+            reports/drift_summary.json
+
+      - name: Collecte des logs
+        if: always()
         run: docker compose logs --no-color > compose.log
-      - uses: actions/upload-artifact@v4
+
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: service-logs
           path: compose.log
-      - if: always()
+
+      - name: Nettoyage de l'environnement temporaire
+        if: always()
         run: docker compose down -v
-  deploy-local:
-    # Activer DEPLOY_LOCAL=true après avoir configuré un runner dédié et approuvé.
-    # Jamais de code de PR non approuvé sur ce runner.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_LOCAL == 'true'
-    needs: test-and-smoke
-    runs-on: [self-hosted, dropout-deploy]
-    concurrency: dropout-local-production
-    defaults:
-      run:
-        shell: bash
-    steps:
-      # DEPLOY_DIR est un dossier persistant préconfiguré; évite d'effacer les volumes par checkout.
-      - name: Mise à jour et déploiement
-        env:
-          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
-        run: |
-          set -euo pipefail
-          test -n "$DEPLOY_DIR"
-          cd "$DEPLOY_DIR"
-          git fetch origin main
-          git checkout main
-          git merge --ff-only "$GITHUB_SHA"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          docker compose up -d --build --wait mlflow
-          docker compose run --rm -e GIT_COMMIT="$GITHUB_SHA" api python -m src.pipeline --promote
-          docker compose up -d --build --force-recreate --wait api prometheus grafana
-          curl --fail http://localhost:8000/health

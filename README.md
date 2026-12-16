@@ -206,17 +206,32 @@ python -m pytest --cov=src --cov-report=term-missing --cov-report=html -q
 Invoke-Item htmlcov/index.html
 ```
 
-Bilan local du 16 décembre 2026 : 15 tests réussis, aucune violation Ruff, 359 instructions couvertes sur 445 (80,67 %, affiché 81 %). Les avertissements sont des dépréciations de dépendances. `pipeline.py` et `replay.py` ne sont pas couverts par les tests automatisés locaux; le replay a été exécuté manuellement et le pipeline complet reste à vérifier dans la CI depuis un environnement neuf.
+Bilan local final du 16 décembre 2026 : 15 tests réussis, aucune violation Ruff, 362 lignes couvertes sur 449 (80,62 %). Les avertissements concernent des dépréciations de dépendances. `pipeline.py` et `replay.py` ne sont pas couverts par la suite Pytest locale ; leur exécution complète est vérifiée par le workflow GitHub Actions.
 
-Le workflow `.github/workflows/ci-cd.yml` prévoit sur push et pull request ciblant `main` : installation, lint, tests et couverture (seuil CI configuré de 50 %), build Docker, pipeline ML complet, démarrage des services, healthcheck, replay, drift et export des rapports/logs. Le runner GitHub hébergé sert d'environnement de test éphémère.
+Le workflow `.github/workflows/ci-cd.yml` est déclenché sur push vers `main` et pull request ciblant `main` : installation des dépendances, lint, tests et couverture (seuil CI choisi de 50 %), construction Docker, pipeline ML complet, démarrage des services, healthcheck, replay, simulation de dérive et export des rapports/logs. Le runner hébergé par GitHub sert d'environnement de test éphémère. Les conteneurs et volumes de cet environnement sont supprimés en fin d'exécution.
 
-Le job `deploy-local` prévoit un déploiement persistant après un push sur `main` et une CI réussie. Il exige un runner dédié et de confiance avec le label `dropout-deploy`, Git, Bash, Docker Compose, un clone persistant et les variables `DEPLOY_DIR` (chemin absolu) et `DEPLOY_LOCAL=true`. Ne pas activer ce job avant la configuration et la validation de cet environnement. Utiliser un dépôt privé et une machine dédiée/isolée pour le runner auto-hébergé; ne pas y exécuter de PR non approuvées. Le déploiement local automatisé entraîne et promeut le gagnant de la campagne; ce comportement de démonstration ne remplace pas un processus d'approbation de production.
+**Première exécution validée le 16 décembre 2026** (commit `c721518`, durée totale 6 min 19 s) :
 
-**Statut :** configuration CI/CD présente, mais exécutions sur GitHub et déploiement persistant automatisé encore à valider. La reconstruction et le déploiement Docker locaux, eux, sont validés.
+| Indicateur | Résultat GitHub Actions |
+|---|---:|
+| Tests Pytest | 15/15 |
+| Couverture des lignes | 358/449 (79,73 %) |
+| Seuil CI | 50 % |
+| F1 Test du Random Forest | 81,95 % |
+| Accuracy Test | 89,15 % |
+| ROC-AUC Test | 93,73 % |
+| Rejeu API | 30 observations |
+| Dérive simulée | 2/36 variables (5,56 %) |
+
+Les métriques Test du Random Forest et la matrice de confusion sont identiques à celles de la V2 locale, de même que le SHA-256 du CSV. Le modèle est enregistré comme version 1 dans le registre MLflow neuf de GitHub. Le F1 de 92,31 % sur le lot de 30 observations est descriptif et ne remplace pas l'évaluation sur les 885 observations Test. Les preuves sont téléchargeables dans les artefacts `test-reports` et `service-logs` de cette exécution.
+
+Le workflow a ensuite été simplifié : suppression du job de déploiement persistant facultatif, actualisation des actions GitHub vers des versions ciblant Node.js 24, permissions de lecture du dépôt et sélection explicite des rapports exportés. La première exécution est validée ; la nouvelle configuration reste à vérifier sur GitHub après publication.
+
+**Périmètre final :** déploiement automatique en environnement de test GitHub, conformément à la section 5.8 du cahier des charges ; déploiement local reproductible par Docker Compose. La mise à jour des services locaux reste manuelle, notamment la promotion et le redémarrage de l'API. Aucun runner auto-hébergé n'est requis par cette architecture. Aucun service de production permanent n'est hébergé par GitHub Actions.
 
 ## 11. Publication et arrêt
 
-Créer un dépôt GitHub vide. Vérifier les fichiers à versionner et les exclusions avant le premier commit. Le script `scripts/publish.ps1` est prévu pour la publication; vérifier sa configuration et son contenu avant exécution. Ne publier ni secrets, ni journaux de prédictions détaillés, ni cache DVC, ni base MLflow locale.
+Le dépôt GitHub privé a été créé et le premier commit a été publié. Dépôt : https://github.com/NongChris39/student-dropout-mlops. Pour les mises à jour, vérifier les modifications et ajouter explicitement les fichiers voulus avant commit et push. Le script `scripts/publish.ps1` est disponible pour la publication initiale ; vérifier son contenu avant exécution. Ne publier ni secrets, ni journaux de prédictions détaillés, ni cache DVC, ni base MLflow locale.
 
 ```powershell
 git status --short
@@ -239,4 +254,4 @@ Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver
 - `reports/` : rapports agrégés, matrices de confusion et preuves des validations.
 - `docs/` : dossier de conception, rapport technique et présentation (versions finales à compléter avec les preuves de CI/CD).
 
-La publication GitHub, la validation du workflow distant, la finalisation des documents et la vidéo de démonstration restent à effectuer.
+La publication initiale et la première exécution CI/CD sont validées. Restent la validation du workflow simplifié, la finalisation des documents et la vidéo de démonstration.
