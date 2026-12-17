@@ -95,7 +95,7 @@ python scripts/start_services.py
 
 Ce lanceur démarre Docker Desktop sous Windows si son moteur est arrêté, attend les quatre services, vérifie la version active via FastAPI et lance l'interface HTML sur le port 8766 si elle n'est pas déjà disponible. Les cinq adresses Web sont affichées dans le terminal. Il utilise le Python de `.venv` pour la démonstration s'il existe. Laisser le terminal ouvert ; Ctrl+C arrête uniquement la démonstration nouvelle, pas les conteneurs Docker. Si la démonstration était déjà en cours, le lanceur affiche les liens et termine sans démarrer une deuxième instance.
 
-Le lanceur ne télécharge pas de nouvelles sources, ne fait pas de `git pull`, ne réinstalle pas les dépendances et ne réentraîne pas le modèle. Les données Test et le registre MLflow doivent déjà avoir été créés lors de l'installation initiale. En cas de premier lancement sur un clone vierge, suivre les commandes précédentes. Si Docker Desktop n'est pas installé à son emplacement habituel, le démarrer manuellement.
+Le lanceur ne télécharge pas de nouvelles sources, ne fait pas de `git pull`, ne réinstalle pas les dépendances et ne réentraîne pas le modèle. Les données Test et le registre MLflow doivent déjà avoir été créés lors de l'installation initiale. En cas de premier lancement sur un clone vierge, suivre les commandes précédentes. Si Docker Desktop n'est pas installé à son emplacement habituel, le démarrer manuellement. Si Docker répond à `docker version` mais que la détection préalable du lanceur pose problème, utiliser `python scripts/start_services.py --skip-docker-check` : Docker Compose vérifie alors directement la connexion au moteur.
 
 ## 5. Services et utilisation
 

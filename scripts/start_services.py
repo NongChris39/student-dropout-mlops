@@ -1,4 +1,5 @@
 """Démarrer l'installation locale existante, sans réentraînement."""
+import argparse
 import json
 import os
 import shutil
@@ -39,7 +40,9 @@ def windows_docker_path(*parts):
 
 
 def docker_cli():
-    executable = shutil.which('docker')
+    executable = shutil.which('docker.exe') if os.name == 'nt' else shutil.which('docker')
+    if not executable:
+        executable = shutil.which('docker')
     if not executable and os.name == 'nt':
         executable = windows_docker_path('resources', 'bin', 'docker.exe')
     if not executable:
@@ -47,15 +50,45 @@ def docker_cli():
     return str(executable)
 
 
-def docker_ready(docker):
+def docker_ready(docker, report=False):
+    # La commande version vérifie la connexion au serveur, sans dépendre
+    # d'un format de sortie ni d'un appel docker info potentiellement long.
     try:
         result = subprocess.run(
-            [docker, 'info', '--format', '{{.ServerVersion}}'],
-            cwd=ROOT, capture_output=True, text=True, timeout=8,
+            [docker, 'version'], cwd=ROOT, capture_output=True,
+            text=True, errors='replace', timeout=30,
         )
-        return result.returncode == 0 and bool(result.stdout.strip())
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+        if result.returncode == 0:
+            return True
+        message = (result.stderr or result.stdout or '').strip()
+        detail = f'code {result.returncode} : {message[-500:]}'
+    except subprocess.TimeoutExpired:
+        detail = 'docker version a dépassé le délai de 30 secondes.'
+    except OSError as exc:
+        detail = str(exc)
+    if report:
+        print(f'Diagnostic Docker : {detail}', flush=True)
+    return False
+
+
+def docker_desktop_path(docker):
+    desktop = windows_docker_path('Docker Desktop.exe')
+    if desktop:
+        return desktop
+    # Une installation personnalisée peut avoir ajouté son CLI au PATH.
+    cli = Path(docker)
+    if cli.is_absolute():
+        for folder in list(cli.parents)[:4]:
+            candidate = folder / 'Docker Desktop.exe'
+            if candidate.is_file():
+                return candidate
+    local_app_data = os.environ.get('LOCALAPPDATA')
+    if local_app_data:
+        for parts in (('Programs', 'Docker', 'Docker'), ('Docker', 'Docker')):
+            candidate = Path(local_app_data, *parts, 'Docker Desktop.exe')
+            if candidate.is_file():
+                return candidate
+    return None
 
 
 def wait_until(description, probe, timeout, process=None):
@@ -76,15 +109,16 @@ def wait_until(description, probe, timeout, process=None):
 
 
 def ensure_docker(docker):
-    if docker_ready(docker):
+    if docker_ready(docker, report=True):
+        print('Moteur Docker déjà actif.', flush=True)
         return
-    print('Démarrage du moteur Docker...', flush=True)
+    print('Moteur Docker non joignable ; tentative de démarrage...', flush=True)
     if os.name == 'nt':
-        desktop = windows_docker_path('Docker Desktop.exe')
+        desktop = docker_desktop_path(docker)
         if desktop:
             subprocess.Popen([str(desktop)], cwd=desktop.parent)
         else:
-            print('Ouvrez Docker Desktop manuellement.')
+            print('Docker Desktop non localisé automatiquement. Ouvrez-le manuellement.')
     else:
         print('Si nécessaire, démarrez Docker avant de poursuivre.')
     wait_until('moteur Docker', lambda: docker_ready(docker), 240)
@@ -169,7 +203,7 @@ def display_links():
     print('=' * 68, flush=True)
 
 
-def main():
+def main(skip_docker_check=False):
     demo = None
     try:
         if not (ROOT / 'docker-compose.yml').is_file():
@@ -183,7 +217,11 @@ def main():
             )
 
         docker = docker_cli()
-        ensure_docker(docker)
+        print(f'Docker CLI : {docker}', flush=True)
+        if skip_docker_check:
+            print('Vérification préalable ignorée ; Docker Compose contrôlera la connexion.')
+        else:
+            ensure_docker(docker)
         start_docker_services(docker)
 
         if demo_ready():
@@ -224,4 +262,10 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        '--skip-docker-check', action='store_true',
+        help='Démarrage direct de Compose si Docker est déjà lancé.',
+    )
+    args = parser.parse_args()
+    raise SystemExit(main(skip_docker_check=args.skip_docker_check))

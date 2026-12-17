@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from subprocess import CompletedProcess, TimeoutExpired
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -89,7 +90,7 @@ class StartupTests(TestCase):
         with (
             patch.object(start_services.os, 'name', 'nt'),
             patch.object(start_services, 'docker_ready', return_value=False),
-            patch.object(start_services, 'windows_docker_path', return_value=desktop),
+            patch.object(start_services, 'docker_desktop_path', return_value=desktop),
             patch.object(start_services.subprocess, 'Popen') as launch,
             patch.object(start_services, 'wait_until') as wait,
             redirect_stdout(StringIO()),
@@ -98,3 +99,35 @@ class StartupTests(TestCase):
         launch.assert_called_once_with([str(desktop)], cwd=desktop.parent)
         wait.assert_called_once()
         self.assertEqual(wait.call_args.args[0], 'moteur Docker')
+
+    def test_docker_ready_uses_version_exit_status(self):
+        with patch.object(start_services.subprocess, 'run',
+                          return_value=CompletedProcess(['docker', 'version'], 0, '', '')) as run:
+            self.assertTrue(start_services.docker_ready('docker'))
+        self.assertEqual(run.call_args.args[0], ['docker', 'version'])
+        self.assertEqual(run.call_args.kwargs['timeout'], 30)
+
+    def test_docker_failure_reports_detail(self):
+        result = CompletedProcess(['docker', 'version'], 1, '', 'Engine unavailable')
+        output = StringIO()
+        with patch.object(start_services.subprocess, 'run', return_value=result), redirect_stdout(output):
+            self.assertFalse(start_services.docker_ready('docker', report=True))
+        self.assertIn('Engine unavailable', output.getvalue())
+
+    def test_docker_timeout_is_not_ready(self):
+        with patch.object(start_services.subprocess, 'run',
+                          side_effect=TimeoutExpired(['docker', 'version'], 30)):
+            self.assertFalse(start_services.docker_ready('docker'))
+
+    def test_skip_check_still_starts_compose(self):
+        with (
+            patch.object(start_services, 'docker_cli', return_value='docker'),
+            patch.object(start_services, 'ensure_docker') as engine,
+            patch.object(start_services, 'start_docker_services') as services,
+            patch.object(start_services, 'demo_ready', return_value=True),
+            patch.object(start_services, 'active_model', return_value='2'),
+            redirect_stdout(StringIO()),
+        ):
+            self.assertEqual(start_services.main(skip_docker_check=True), 0)
+            engine.assert_not_called()
+            services.assert_called_once_with('docker')
