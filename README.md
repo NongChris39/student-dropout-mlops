@@ -108,6 +108,24 @@ Le replay soumet un lot étiqueté issu du Test et calcule les performances du m
 
 Les ports sont liés à l'interface locale. Les prédictions détaillées (`reports/predictions.jsonl`), les données et les artefacts MLflow sont conservés localement et ne doivent pas être publiés dans Git.
 
+### Interface HTML de démonstration (mode utilisateur)
+
+Après avoir exécuté l'installation et le pipeline de la section 4, vérifier que l'API est disponible. Depuis la racine du projet, avec `.venv` activé :
+
+```powershell
+python scripts/student_demo.py
+```
+
+Ouvrir **http://localhost:8766** dans le navigateur. Le serveur de démonstration est limité à la machine locale et ne nécessite aucune dépendance supplémentaire. L'API FastAPI doit rester en cours d'exécution sur le port 8000.
+
+- Choisir un profil réel de la classe 0 (Graduate/Enrolled) ou 1 (Dropout), puis éventuellement **Aléatoire** pour tirer un autre profil du jeu Test de la même classe.
+- Modifier jusqu'à neuf paramètres (âge, frais, bourse et résultats scolaires). Les 27 autres variables restent celles du profil sélectionné.
+- Cliquer sur **Prédire le risque de décrochage** : les 36 variables sont envoyées au véritable endpoint `POST /predict`. Le score, la classe et la version sont issus du modèle actif ; la requête alimente les logs et les métriques Prometheus/Grafana.
+- Pour un profil modifié, la classe réelle est inconnue ; la comparaison avec l'étiquette historique n'est affichée que si le profil est inchangé.
+- Arrêter l'interface avec Ctrl+C. Après un nouveau pipeline qui régénère les données, relancer le serveur pour actualiser les profils.
+
+L'interface utilise les données publiques de démonstration dans `data/processed/test.csv`, générées par le pipeline. Il ne faut pas publier les données individuelles. En cas d'API indisponible, vérifier `docker compose ps` et `Invoke-RestMethod http://localhost:8000/health`. Si le fichier Test est absent, exécuter d'abord le pipeline de la section 4. Si le port 8766 est occupé, arrêter l'ancienne instance de démonstration.
+
 ## 6. Résultats validés localement (16 décembre 2026)
 
 Deux campagnes de six configurations chacune ont été réalisées. Les modèles retenus sont deux Random Forest à 150 arbres. La V2 limite la profondeur à 15 et fixe `min_samples_leaf=2`, contre une profondeur illimitée et une observation par feuille pour la V1.
@@ -225,7 +243,7 @@ Le workflow `.github/workflows/ci-cd.yml` est déclenché sur push vers `main` e
 
 Les métriques Test du Random Forest et la matrice de confusion sont identiques à celles de la V2 locale, de même que le SHA-256 du CSV. Le modèle est enregistré comme version 1 dans le registre MLflow neuf de GitHub. Le F1 de 92,31 % sur le lot de 30 observations est descriptif et ne remplace pas l'évaluation sur les 885 observations Test. Les preuves sont téléchargeables dans les artefacts `test-reports` et `service-logs` de cette exécution.
 
-Le workflow a ensuite été simplifié : suppression du job de déploiement persistant facultatif, actualisation des actions GitHub vers des versions ciblant Node.js 24, permissions de lecture du dépôt et sélection explicite des rapports exportés. La première exécution est validée ; la nouvelle configuration reste à vérifier sur GitHub après publication.
+Le workflow a ensuite été simplifié : suppression du job de déploiement persistant facultatif, actualisation des actions GitHub vers des versions ciblant Node.js 24, permissions de lecture du dépôt et sélection explicite des rapports exportés. La deuxième exécution, commit `23c6307`, est également terminée avec succès (16 décembre 2026).
 
 **Périmètre final :** déploiement automatique en environnement de test GitHub, conformément à la section 5.8 du cahier des charges ; déploiement local reproductible par Docker Compose. La mise à jour des services locaux reste manuelle, notamment la promotion et le redémarrage de l'API. Aucun runner auto-hébergé n'est requis par cette architecture. Aucun service de production permanent n'est hébergé par GitHub Actions.
 
@@ -254,4 +272,4 @@ Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver
 - `reports/` : rapports agrégés, matrices de confusion et preuves des validations.
 - `docs/` : dossier de conception, rapport technique et présentation (versions finales à compléter avec les preuves de CI/CD).
 
-La publication initiale et la première exécution CI/CD sont validées. Restent la validation du workflow simplifié, la finalisation des documents et la vidéo de démonstration.
+La publication et les deux exécutions CI/CD historiques sont validées. Restent la finalisation des documents, la vidéo de démonstration et les confirmations pédagogiques.
