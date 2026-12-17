@@ -277,9 +277,9 @@ Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver
 
 ## 12. Livrables
 
-- `src/`, `tests/`, `scripts/`, `monitoring/` : code et configurations.
-- `notebooks/` : exploration des données.
-- `reports/` : rapports agrégés, matrices de confusion et preuves des validations.
-- `docs/` : dossier de conception, rapport technique et présentation (versions finales à compléter avec les preuves de CI/CD).
+- **Code source et configurations** : `src/`, `tests/`, `scripts/`, `monitoring/`, `notebooks/`, `.github/workflows/` et fichiers Docker.
+- **Documentation** : `README.md`, instructions d'installation, de configuration, de démarrage et de démonstration.
+- **Rapport technique** : document Word ou PDF.
+- **Présentation** : PowerPoint (.pptx).
 
-La publication et les deux exécutions CI/CD historiques sont validées. Restent la finalisation des documents, la vidéo de démonstration et les confirmations pédagogiques.
+Les résultats expérimentaux, matrices de confusion et rapports de validation sont disponibles dans `reports/`. Le dossier `docs/` contient les éléments de documentation du projet.
