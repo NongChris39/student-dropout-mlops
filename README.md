@@ -275,11 +275,11 @@ docker compose down
 
 Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver. Le registre MLflow est conservé dans le dossier `mlflow/`; les volumes Grafana et Prometheus conservent leurs données.
 
-## 12. Livrables
+## 12. Organisation du projet
 
 - **Code source et configurations** : `src/`, `tests/`, `scripts/`, `monitoring/`, `notebooks/`, `.github/workflows/` et fichiers Docker.
 - **Documentation** : `README.md`, instructions d'installation, de configuration, de démarrage et de démonstration.
 - **Rapport technique** : document Word ou PDF.
 - **Présentation** : PowerPoint (.pptx).
 
-Les résultats expérimentaux, matrices de confusion et rapports de validation sont disponibles dans `reports/`. Le dossier `docs/` contient les éléments de documentation du projet.
+Les résultats expérimentaux, matrices de confusion et rapports de validation sont disponibles dans `reports/`. Les documents de présentation et le rapport technique sont fournis séparément.
