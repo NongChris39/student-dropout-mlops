@@ -37,6 +37,9 @@ jobs:
       - name: Pipeline ML
         run: python -m src.pipeline --promote
 
+      - name: Comparaison avec la campagne historique V2
+        run: python -m src.reproducibility
+
       - name: Deploiement en environnement de test
         run: docker compose up -d --wait api prometheus grafana
 
@@ -57,6 +60,7 @@ jobs:
             coverage.xml
             reports/metrics.json
             reports/metrics.csv
+            reports/reproducibility.json
             reports/confusion_*.png
             reports/extraction.json
             reports/quality.json
@@ -75,6 +79,53 @@ jobs:
           name: service-logs
           path: compose.log
 
+      - name: Nettoyage de l'environnement temporaire
+        if: always()
+        run: docker compose down -v
+
+  pretrained-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Installation des dependances
+        run: pip install -r requirements.txt
+      - name: Construction Docker et MLflow
+        run: docker compose up -d --build --wait mlflow
+      - name: Import des versions historiques sans entrainement
+        run: python -m src.pretrained
+      - name: Service du champion V2
+        run: |
+          docker compose up -d --wait api
+          python -c "import requests; assert str(requests.get('http://localhost:8000/health', timeout=10).json()['model_version']) == '2'"
+          python -m src.replay --limit 100
+      - name: Rollback V1
+        run: |
+          python -m src.registry 1
+          docker compose restart api
+          docker compose up -d --wait api
+          python -c "import requests; assert str(requests.get('http://localhost:8000/health', timeout=10).json()['model_version']) == '1'"
+          python -m src.replay --limit 100
+      - name: Restaurer V2
+        run: |
+          python -m src.registry 2
+          docker compose restart api
+          docker compose up -d --wait api
+          python -c "import requests; assert str(requests.get('http://localhost:8000/health', timeout=10).json()['model_version']) == '2'"
+      - name: Collecte des logs
+        if: always()
+        run: docker compose logs --no-color > pretrained-compose.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pretrained-reports
+          path: |
+            reports/pretrained_import.json
+            reports/production_metrics.json
+            pretrained-compose.log
       - name: Nettoyage de l'environnement temporaire
         if: always()
         run: docker compose down -v

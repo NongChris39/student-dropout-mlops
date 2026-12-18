@@ -26,3 +26,7 @@ compose.log
 /reports/drift.html
 /reports/drift.json
 /reports/drift_summary.json
+
+/reports/pretrained_import.json
+/reports/reproducibility.json
+/pretrained_models*.zip

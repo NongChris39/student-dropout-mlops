@@ -67,19 +67,29 @@ python -m pip install -r requirements.txt
 python -m pip check
 Copy-Item .env.example .env
 # Modifier le mot de passe Grafana dans .env avant de démarrer les services.
-docker compose up -d --build --wait mlflow
-python -m src.pipeline --promote
-docker compose up -d --wait api prometheus grafana
-Invoke-RestMethod http://localhost:8000/health
 ```
 
-Le pipeline exécute l'extraction, la préparation, les six essais de modèles (trois régressions logistiques, trois Random Forest), la sélection par F1 sur Validation, l'évaluation sur Test et l'enregistrement dans MLflow. `--promote` associe le modèle sélectionné à l'alias `champion`. Le numéro de version dépend du registre utilisé : une installation neuve ne reproduit pas nécessairement les numéros historiques V1 et V2.
+Choisir **une seule** des deux options suivantes pour initialiser un registre MLflow neuf.
 
-En cas d'indisponibilité de la source UCI, récupérer le CSV officiel et utiliser :
+### Option A — Démarrer avec les modèles historiques, sans réentraînement
 
 ```powershell
-python -m src.pipeline --csv "C:\chemin\data.csv" --promote
+python scripts/install.py --pretrained
 ```
+
+L'archive `pretrained/models.zip` contient les deux artefacts historiques distincts (V1 et V2), leurs paramètres et leurs métriques. Le lanceur démarre MLflow, vérifie les empreintes SHA-256, télécharge le CSV UCI et recrée les splits. Il charge les modèles existants et recalcule leurs métriques Validation et Test avant de les enregistrer dans le nouveau registre. Aucun ajustement de modèle n'est effectué. Les deux versions sont importées dans l'ordre V1 puis V2 et V2 est promue sous l'alias `champion`. Les identifiants des runs initiaux sont conservés comme tags de provenance ; les runs importés ont de nouveaux identifiants. Les modèles et leurs métriques sont conservés, mais l'intégralité de l'historique MLflow n'est pas restaurée. Le rapport d'import est généré dans `reports/pretrained_import.json`.
+
+### Option B — Reproduire l'entraînement complet
+
+```powershell
+python scripts/install.py --train
+```
+
+Le pipeline exécute l'extraction, la préparation, six essais (trois régressions logistiques, trois Random Forest), la sélection par F1 sur Validation, l'évaluation sur Test et la promotion du gagnant. La configuration actuelle correspond à la campagne historique V2. Sur un registre neuf, le modèle nouvellement entraîné est enregistré comme version 1 : le numéro est propre au registre. La comparaison automatique avec `reports/model_v2/metrics.json` vérifie le SHA-256 des données, la famille choisie, les hyperparamètres des deux finalistes et leurs métriques Validation/Test (tolérance absolue de 10⁻⁸). Les éventuels écarts sont signalés dans `reports/reproducibility.json` ; la démonstration reste accessible. Pour refaire la comparaison sans réentraîner : `python -m src.reproducibility`.
+
+Les deux options démarrent ensuite les quatre services et l'interface HTML et affichent leurs URL dans le terminal. Laisser le terminal ouvert pour la démonstration. Si la source UCI est indisponible, fournir le CSV officiel via `--csv "C:\chemin\data.csv"` à la commande d'installation choisie. Un téléchargement UCI reste donc nécessaire pour les profils Test et la vérification des métriques, même avec les modèles préentraînés. Ne charger que les modèles de confiance fournis dans ce dépôt.
+
+En cas de conflit de ports, arrêter les conteneurs du projet de test ou l'ancienne démonstration avant d'initialiser le nouveau clone. Ne pas supprimer le registre historique. L'option A est réservée à un registre sans versions ; pour un registre existant, utiliser le lanceur de redémarrage ci-dessous.
 
 Pour une installation existante dont le champion est déjà enregistré, ne pas relancer l'entraînement simplement pour démarrer l'application :
 
@@ -116,11 +126,11 @@ docker compose logs --tail 20 api
 
 Le replay soumet un lot étiqueté issu du Test et calcule les performances du modèle effectivement servi. Il ne constitue pas une évaluation sur une population réelle et indépendante de production. Les métriques exposées à Prometheus incluent la disponibilité, les requêtes, les erreurs, la latence, le CPU, la mémoire, les distributions des sorties, la version active et les performances sur lot étiqueté. Les distributions d'entrée sont analysées dans Evidently. Les logs JSON sont consultables avec Docker Compose et corrélables par `request_id`.
 
-Les ports sont liés à l'interface locale. Les prédictions détaillées (`reports/predictions.jsonl`), les données et les artefacts MLflow sont conservés localement et ne doivent pas être publiés dans Git.
+Les ports sont liés à l'interface locale. Les prédictions détaillées (`reports/predictions.jsonl`), les données et la base MLflow restent locales. Seule l'archive contrôlée des deux modèles historiques est publiée dans Git.
 
 ### Interface HTML de démonstration (mode utilisateur)
 
-Après avoir exécuté l'installation et le pipeline de la section 4, vérifier que l'API est disponible. Depuis la racine du projet, avec `.venv` activé :
+Après avoir exécuté l'une des deux options d'installation de la section 4, vérifier que l'API est disponible. Depuis la racine du projet, avec `.venv` activé :
 
 ```powershell
 python scripts/student_demo.py
@@ -134,7 +144,7 @@ Ouvrir **http://localhost:8766** dans le navigateur. Le serveur de démonstratio
 - Pour un profil modifié, la classe réelle est inconnue ; la comparaison avec l'étiquette historique n'est affichée que si le profil est inchangé.
 - Arrêter l'interface avec Ctrl+C. Après un nouveau pipeline qui régénère les données, relancer le serveur pour actualiser les profils.
 
-L'interface utilise les données publiques de démonstration dans `data/processed/test.csv`, générées par le pipeline. Il ne faut pas publier les données individuelles. En cas d'API indisponible, vérifier `docker compose ps` et `Invoke-RestMethod http://localhost:8000/health`. Si le fichier Test est absent, exécuter d'abord le pipeline de la section 4. Si le port 8766 est occupé, arrêter l'ancienne instance de démonstration.
+L'interface utilise les données publiques de démonstration dans `data/processed/test.csv`, générées lors de l'installation. Il ne faut pas publier les données individuelles. En cas d'API indisponible, vérifier `docker compose ps` et `Invoke-RestMethod http://localhost:8000/health`. Si le fichier Test est absent, terminer l'installation de la section 4. Si le port 8766 est occupé, arrêter l'ancienne instance de démonstration.
 
 ## 6. Résultats validés localement (16 décembre 2026)
 
@@ -255,6 +265,8 @@ Les métriques Test du Random Forest et la matrice de confusion sont identiques 
 
 Le workflow a ensuite été simplifié : suppression du job de déploiement persistant facultatif, actualisation des actions GitHub vers des versions ciblant Node.js 24, permissions de lecture du dépôt et sélection explicite des rapports exportés. La deuxième exécution, commit `23c6307`, est également terminée avec succès (16 décembre 2026).
 
+Le workflow vérifie également la comparaison avec la campagne historique V2 en mode entraînement et, dans un job séparé, l'import des modèles préentraînés sur un registre neuf, leur service par l'API et le rollback V2 → V1 → V2.
+
 **Périmètre final :** déploiement automatique en environnement de test GitHub ; déploiement local reproductible par Docker Compose. La mise à jour des services locaux reste manuelle, notamment la promotion et le redémarrage de l'API. Aucun runner auto-hébergé n'est requis par cette architecture. Aucun service de production permanent n'est hébergé par GitHub Actions.
 
 ## 11. Publication et arrêt
@@ -278,6 +290,7 @@ Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver
 ## 12. Organisation du projet
 
 - **Code source et configurations** : `src/`, `tests/`, `scripts/`, `monitoring/`, `notebooks/`, `.github/workflows/` et fichiers Docker.
+- **Modèles préentraînés** : `pretrained/models.zip` et son empreinte SHA-256.
 - **Documentation** : `README.md`, instructions d'installation, de configuration, de démarrage et de démonstration.
 - **Présentation** : PowerPoint (.pptx).
 
