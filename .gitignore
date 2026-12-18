@@ -17,3 +17,12 @@ reports/**/*.jsonl
 !.env.example
 coverage.xml
 compose.log
+
+# Resultats courants regeneres (archives historiques conservees)
+/reports/confusion_forest.png
+/reports/confusion_logistic.png
+/reports/metrics.csv
+/reports/metrics.json
+/reports/drift.html
+/reports/drift.json
+/reports/drift_summary.json

@@ -279,7 +279,6 @@ Ne pas utiliser `docker compose down -v` sur l'environnement local à préserver
 
 - **Code source et configurations** : `src/`, `tests/`, `scripts/`, `monitoring/`, `notebooks/`, `.github/workflows/` et fichiers Docker.
 - **Documentation** : `README.md`, instructions d'installation, de configuration, de démarrage et de démonstration.
-- **Rapport technique** : document Word ou PDF.
 - **Présentation** : PowerPoint (.pptx).
 
-Les résultats expérimentaux, matrices de confusion et rapports de validation sont disponibles dans `reports/`. Les documents de présentation et le rapport technique sont fournis séparément.
+Les résultats expérimentaux, matrices de confusion et rapports de validation sont disponibles dans `reports/`. La présentation est fournie séparément. Les dossiers historiques conservent les résultats validés ; les fichiers courants générés par le pipeline et Evidently sont recréés localement et ignorés par Git.
