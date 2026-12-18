@@ -7,21 +7,21 @@
   <title>Prédiction du décrochage étudiant</title>
   <style>
     :root {
-      --canvas: #f1f5f7;
+      --canvas: #edf3ff;
       --surface: #fff;
-      --navy: #132b40;
-      --ink: #183247;
-      --muted: #536b7c;
-      --border: #d7e2e8;
-      --teal: #087a78;
-      --teal-dark: #05615f;
-      --teal-light: #e8f4f2;
+      --navy: #102d69;
+      --ink: #182f53;
+      --muted: #496481;
+      --border: #ccdcef;
+      --blue: #245bd3;
+      --blue-dark: #1743a3;
+      --blue-light: #e8f0ff;
       --green: #10664d;
       --green-light: #e8f5ee;
       --red: #a33e36;
       --red-light: #fcf0ed;
       --radius: 16px;
-      --shadow: 0 5px 24px rgba(18, 43, 65, .055);
+      --shadow: 0 5px 24px rgba(20, 57, 130, .075);
     }
 
     * { box-sizing: border-box; }
@@ -34,13 +34,13 @@
     }
     button, input, select { font: inherit; }
     button, a, input, select { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 3px solid #43a9b1; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #5287ed; outline-offset: 3px; }
     [hidden] { display: none !important; }
     h1, h2, h3, p { margin: 0; }
     .wrap { width: min(1152px, calc(100% - 48px)); margin-inline: auto; }
 
     /* En-tête et état réel du service. */
-    .app-header { background: var(--navy); color: #fff; }
+    .app-header { background: linear-gradient(110deg, #102d69 0%, #1747ae 72%, #2055bd 100%); color: #fff; }
     .appbar {
       min-height: 70px;
       display: flex;
@@ -50,7 +50,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, .13);
     }
     .brand { font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
-    .brand small { color: #b4ccd8; font-size: 12px; font-weight: 500; margin-left: 10px; }
+    .brand small { color: #c7d8ff; font-size: 12px; font-weight: 500; margin-left: 10px; }
     #health {
       display: inline-flex;
       align-items: center;
@@ -61,7 +61,7 @@
       border-radius: 100px;
       padding: 7px 12px;
       background: rgba(255,255,255,.08);
-      color: #e2edf3;
+      color: #e8f0ff;
       font-size: 12px;
       font-weight: 600;
     }
@@ -71,7 +71,7 @@
       height: 8px;
       flex: 0 0 auto;
       border-radius: 50%;
-      background: #adc1cd;
+      background: #aabfe8;
     }
     #health.good { color: #c1f4d8; }
     #health.good::before { background: #6adca6; }
@@ -79,7 +79,7 @@
     #health.bad::before { background: #ff9a83; }
     .hero { padding-block: 26px 30px; }
     h1 { font-size: clamp(25px, 3vw, 35px); line-height: 1.18; letter-spacing: -.038em; }
-    .hero p { max-width: 660px; margin-top: 10px; color: #c6d8e3; font-size: 14px; }
+    .hero p { max-width: 660px; margin-top: 10px; color: #d9e5ff; font-size: 14px; }
 
     main.wrap { display: grid; gap: 18px; padding-block: 24px; }
     .panel {
@@ -110,7 +110,7 @@
       max-width: 255px;
       text-align: left;
       border-color: var(--border);
-      background: #f7fafb;
+      background: #f5f8ff;
       color: var(--ink);
       display: flex;
       align-items: center;
@@ -121,36 +121,36 @@
       width: 17px;
       height: 17px;
       flex: 0 0 auto;
-      border: 1px solid #94a9b6;
+      border: 1px solid #8aa6cf;
       border-radius: 50%;
       background: #fff;
     }
     button.secondary[aria-pressed="true"] {
-      background: var(--teal-light);
-      color: var(--teal-dark);
-      border-color: var(--teal);
-      box-shadow: 0 0 0 1px var(--teal);
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
     }
     button.secondary[aria-pressed="true"]::before {
-      border: 5px solid var(--teal);
+      border: 5px solid var(--blue);
     }
-    button.secondary:not(:disabled):hover { border-color: var(--teal); }
+    button.secondary:not(:disabled):hover { border-color: var(--blue); }
     .random {
       border-color: var(--border);
       background: #fff;
-      color: var(--teal-dark);
+      color: var(--blue-dark);
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }
-    .random:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-light); }
+    .random:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); }
     .shuffle-icon { font-size: 18px; line-height: 1; }
     #profile {
       font-size: 13px;
       margin-top: 14px;
       padding: 9px 12px;
-      background: #f0f5f7;
-      border-left: 3px solid #96b9bb;
+      background: #edf3ff;
+      border-left: 3px solid #245bd3;
       border-radius: 4px 8px 8px 4px;
       overflow-wrap: anywhere;
     }
@@ -164,7 +164,7 @@
       border-radius: 12px;
       margin: 0;
       padding: 16px;
-      background: #fbfcfd;
+      background: #f7faff;
     }
     legend {
       color: var(--ink);
@@ -178,7 +178,7 @@
       width: 100%;
       min-width: 0;
       min-height: 43px;
-      border: 1px solid #b6c7d1;
+      border: 1px solid #b0c5e3;
       border-radius: 8px;
       color: var(--ink);
       padding: 8px 11px;
@@ -187,8 +187,8 @@
       transition: border-color .15s, box-shadow .15s;
     }
     input:focus, select:focus {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px #cce7e4;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #d6e4ff;
       outline: none;
     }
     input:disabled, select:disabled { opacity: .65; }
@@ -206,12 +206,12 @@
       justify-content: center;
       gap: 12px;
       color: #fff;
-      background: var(--teal);
+      background: var(--blue);
       padding-inline: 20px;
       flex-shrink: 0;
       min-height: 48px;
     }
-    .predict:not(:disabled):hover { background: var(--teal-dark); box-shadow: 0 4px 15px rgba(5, 97, 95, .16); }
+    .predict:not(:disabled):hover { background: var(--blue-dark); box-shadow: 0 4px 15px rgba(23, 67, 163, .22); }
     .arrow { font-size: 20px; line-height: 1; font-weight: 500; }
     #error {
       margin-top: 14px;
@@ -226,10 +226,10 @@
     }
 
     /* Résultat renvoyé par FastAPI ; le curseur représente le seuil fixe. */
-    .result-panel { border-top: 3px solid var(--teal); }
+    .result-panel { border-top: 3px solid var(--blue); }
     .result-empty {
-      background: #f3f7f9;
-      border: 1px dashed #c5d6df;
+      background: #f1f5ff;
+      border: 1px dashed #becfee;
       border-radius: 12px;
       text-align: center;
       padding: 24px 12px;
@@ -238,7 +238,7 @@
     #output { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.7fr); gap: 24px; align-items: center; }
     .score-block {
       min-width: 0;
-      background: #f6f9fa;
+      background: #f0f5ff;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
@@ -267,9 +267,9 @@
     .score-details { min-width: 0; }
     .scale-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
     .scale-heading strong { color: var(--ink); }
-    .track { position: relative; border-radius: 8px; height: 18px; overflow: hidden; background: #e0e8ed; }
-    .track::after { content: ''; position: absolute; left: 50%; height: 100%; border-left: 2px solid #20384a; top: 0; }
-    .fill { height: 100%; width: 0; background: var(--teal); transition: width .25s ease; }
+    .track { position: relative; border-radius: 8px; height: 18px; overflow: hidden; background: #dce7fb; }
+    .track::after { content: ''; position: absolute; left: 50%; height: 100%; border-left: 2px solid #102d69; top: 0; }
+    .fill { height: 100%; width: 0; background: var(--blue); transition: width .25s ease; }
     .scale { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 12px; color: var(--muted); margin-top: 7px; }
     .scale span:nth-child(2) { text-align: center; }
     .scale span:nth-child(3) { text-align: right; }
@@ -286,7 +286,7 @@
     }
     .notice { color: var(--muted); font-size: 12px; max-width: 720px; }
     .service-nav { display: flex; gap: 6px 14px; flex-wrap: wrap; }
-    .service-nav a { color: var(--teal-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .service-nav a { color: var(--blue-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
     .service-nav a:hover { text-decoration: underline; }
     @media (max-width: 840px) {
       .wrap { width: calc(100% - 32px); }
@@ -341,7 +341,7 @@
       <div class="section-head">
         <div>
           <h2 id="profile-title">Sélectionner un profil</h2>
-          <p>Les exemples proviennent du jeu de données public de test.</p>
+          <p>Un exemple réel est tiré au hasard pour chaque classe à chaque ouverture.</p>
         </div>
       </div>
       <div class="actions" role="group" aria-label="Choix du profil">
@@ -421,6 +421,7 @@ const $=id=>document.getElementById(id), controls={};
 const fields=[['Age at enrollment','Âge à l’inscription (ans)','personal',0,120,1],['Tuition fees up to date','Frais de scolarité à jour','personal','yes'],['Scholarship holder','Bourse d’études','personal','yes']];
 for(const [i,s] of ['1st','2nd'].entries())for(const [key,label,max,step] of [['enrolled','Unités inscrites',null,1],['approved','Unités validées',null,1],['grade','Note moyenne /20',20,'any']])fields.push([`Curricular units ${s} sem (${key})`,label,`s${i+1}`,0,max,step]);
 let cfg,base,busy=false;
+const selectedProfiles = new Map();
 async function request(url,options){const r=await fetch(url,options),d=await r.json();if(!r.ok)throw Error(d.error||`HTTP ${r.status}`);return d;}
 function error(message=''){$('error').hidden=!message;$('error').textContent=message;}
 function resetResult(){$('output').hidden=true;$('empty').hidden=false;$('empty').textContent='Lancez une prédiction.';}
@@ -429,18 +430,23 @@ function modified(){return Object.entries(controls).some(([k,input])=>Number(inp
 function describe(){if(!base)return;$('profile').textContent=`Observation Test n° ${base.index+1} · ${modified()?'Profil modifié (classe réelle inconnue)':base.target===1?'Décrochage observé (1)':'Non-décrochage observé (0)'}`;}
 function setBusy(v){busy=v;$('ex0').disabled=v||!cfg;$('ex1').disabled=v||!cfg;$('random').disabled=v||!base||!cfg;$('predict').disabled=v||!base;for(const input of Object.values(controls))input.disabled=v;}
 function makeFields(){for(const [key,label,group,min,max,step] of fields){if(!cfg.features.includes(key))throw Error('Variable absente : '+key);const wrap=document.createElement('label');wrap.textContent=label;let input;if(min==='yes'){input=document.createElement('select');for(const value of [0,1]){const opt=document.createElement('option');opt.value=value;opt.textContent=value?'Oui':'Non';input.append(opt);}}else{input=document.createElement('input');input.type='number';input.min=min;if(max!==null)input.max=max;input.step=step;input.required=true;}input.addEventListener('input',()=>{describe();resetResult();error();});wrap.append(input);$(group).append(wrap);controls[key]=input;}}
+function chooseProfile(target,excludeIndex){
+  const pool=cfg.profiles.filter(p=>p.target===target);
+  if(!pool.length)throw Error('Aucun exemple de cette classe.');
+  const others=pool.filter(p=>p.index!==excludeIndex);
+  const choices=others.length?others:pool;
+  return choices[Math.floor(Math.random()*choices.length)];
+}
 async function load(target,random=false){
   if(busy)return;
   setBusy(true);error();resetResult();
   try{
-    const pool=cfg.profiles.filter(p=>p.target===target);
-    if(!pool.length)throw Error('Aucun exemple de cette classe.');
-    // Éviter de reprendre immédiatement le même étudiant si possible.
-    const others=pool.filter(p=>p.index!==base?.index);
-    const choices=random&&others.length?others:pool;
-    const p=random?choices[Math.floor(Math.random()*choices.length)]:pool[0];
+    // Le profil de chaque classe est tiré au lancement et conservé jusqu'au prochain tirage.
+    const p=random?chooseProfile(target,selectedProfiles.get(target)?.index):selectedProfiles.get(target);
+    if(!p)throw Error('Aucun exemple de cette classe.');
     const row=await request('/local/sample?index='+p.index);
     if(row.target!==target)throw Error('Classe du profil inattendue.');
+    selectedProfiles.set(target,p);
     base=row;
     for(const [k,input] of Object.entries(controls))input.value=row.features[k];
     $('ex0').setAttribute('aria-pressed',String(target===0));
@@ -450,8 +456,8 @@ async function load(target,random=false){
 }
 async function health(){try{const r=await request('/local/health');if(r.status!==200||r.data.status!=='ok')throw Error();$('health').textContent=`API disponible · modèle v${r.data.model_version}`;$('health').className='good';}catch{$('health').textContent='API indisponible (port 8000)';$('health').className='bad';}}
 $('ex0').onclick=()=>load(0);$('ex1').onclick=()=>load(1);$('random').onclick=()=>{if(base)load(base.target,true);};
-$('form').onsubmit=async e=>{e.preventDefault();if(busy||!base||!e.currentTarget.reportValidity())return;error();resetResult();const data=payload(),changed=modified(),target=base.target;setBusy(true);$('empty').textContent='Prédiction en cours…';try{const r=await request('/local/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(r.status!==200)throw Error(`HTTP ${r.status} — ${JSON.stringify(r.data.detail??r.data)}`);const p=r.data,s=Number(p.probability);if(!Number.isFinite(s)||s<0||s>1||![0,1].includes(p.prediction))throw Error('Réponse invalide du modèle.');$('decision').textContent=p.prediction?'Décrochage prédit (1)':'Non-décrochage prédit (0)';$('decision').className=p.prediction?'bad':'good';$('score').textContent=(s*100).toLocaleString('fr-CA',{maximumFractionDigits:2})+' %';$('fill').style.width=`${100*s}%`;$('risk-track').setAttribute('aria-valuenow',String(Math.round(10000*s)/100));$('fill').style.background=p.prediction?'#ad3c30':'#087f83';$('compare').textContent=changed?'Scénario modifié : classe réelle inconnue.':`Classe réelle : ${target} — prédiction ${target===p.prediction?'correcte':'incorrecte'}.`;$('meta').textContent=`Modèle v${p.model_version} · Requête ${p.request_id}`;$('empty').hidden=true;$('output').hidden=false;}catch(e){error(e.message);$('empty').textContent='Aucune prédiction obtenue.';}finally{setBusy(false);health();}};
-(async()=>{health();try{cfg=await request('/local/config');if(cfg.features.length!==36)throw Error('Schéma inattendu.');makeFields();await load(0);}catch(e){cfg=null;setBusy(false);error(e.message);$('profile').textContent='Impossible de charger les exemples.';}})();
+$('form').onsubmit=async e=>{e.preventDefault();if(busy||!base||!e.currentTarget.reportValidity())return;error();resetResult();const data=payload(),changed=modified(),target=base.target;setBusy(true);$('empty').textContent='Prédiction en cours…';try{const r=await request('/local/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(r.status!==200)throw Error(`HTTP ${r.status} — ${JSON.stringify(r.data.detail??r.data)}`);const p=r.data,s=Number(p.probability);if(!Number.isFinite(s)||s<0||s>1||![0,1].includes(p.prediction))throw Error('Réponse invalide du modèle.');$('decision').textContent=p.prediction?'Décrochage prédit (1)':'Non-décrochage prédit (0)';$('decision').className=p.prediction?'bad':'good';$('score').textContent=(s*100).toLocaleString('fr-CA',{maximumFractionDigits:2})+' %';$('fill').style.width=`${100*s}%`;$('risk-track').setAttribute('aria-valuenow',String(Math.round(10000*s)/100));$('fill').style.background=p.prediction?'#ad3c30':'#245bd3';$('compare').textContent=changed?'Scénario modifié : classe réelle inconnue.':`Classe réelle : ${target} — prédiction ${target===p.prediction?'correcte':'incorrecte'}.`;$('meta').textContent=`Modèle v${p.model_version} · Requête ${p.request_id}`;$('empty').hidden=true;$('output').hidden=false;}catch(e){error(e.message);$('empty').textContent='Aucune prédiction obtenue.';}finally{setBusy(false);health();}};
+(async()=>{health();try{cfg=await request('/local/config');if(cfg.features.length!==36)throw Error('Schéma inattendu.');makeFields();for(const target of [0,1])selectedProfiles.set(target,chooseProfile(target));await load(0);}catch(e){cfg=null;setBusy(false);error(e.message);$('profile').textContent='Impossible de charger les exemples.';}})();
 </script>
 </body>
 </html>

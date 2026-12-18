@@ -128,7 +128,7 @@ python scripts/student_demo.py
 
 Ouvrir **http://localhost:8766** dans le navigateur. Le serveur de démonstration est limité à la machine locale et ne nécessite aucune dépendance supplémentaire. L'API FastAPI doit rester en cours d'exécution sur le port 8000.
 
-- Choisir un profil réel de la classe 0 (Graduate/Enrolled) ou 1 (Dropout), puis éventuellement **Aléatoire** pour tirer un autre profil du jeu Test de la même classe.
+- À chaque ouverture, un profil réel du jeu Test est tiré aléatoirement pour chacune des deux classes : 0 (Graduate/Enrolled) et 1 (Dropout). Les boutons permettent de passer d'un profil à l'autre ; **Profil aléatoire** tire un autre exemple de la classe active, si disponible.
 - Modifier jusqu'à neuf paramètres (âge, frais, bourse et résultats scolaires). Les 27 autres variables restent celles du profil sélectionné.
 - Cliquer sur **Prédire le risque de décrochage** : les 36 variables sont envoyées au véritable endpoint `POST /predict`. Le score, la classe et la version sont issus du modèle actif ; la requête alimente les logs et les métriques Prometheus/Grafana.
 - Pour un profil modifié, la classe réelle est inconnue ; la comparaison avec l'étiquette historique n'est affichée que si le profil est inchangé.
