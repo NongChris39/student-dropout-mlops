@@ -13,7 +13,7 @@ Ce prototype n'est pas destiné à des décisions réelles concernant des étudi
 
 ## 2. Données et préparation
 
-Source : Realinho, V., Vieira Martins, M., Machado, J., Baptista, L. (2021). *Predict Students' Dropout and Academic Success*. UCI Machine Learning Repository.
+Source : Realinho, V., Vieira Martins, M., Machado, J., Baptista, L. *Predict Students' Dropout and Academic Success*. UCI Machine Learning Repository.
 
 - DOI : https://doi.org/10.24432/C5MC89
 - Dataset : https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success
@@ -59,24 +59,24 @@ flowchart LR
 
 Python 3.12, Pandas, scikit-learn, MLflow avec SQLite, Git/DVC, FastAPI, Docker Compose, Prometheus, Grafana, Evidently, Ruff, Pytest et GitHub Actions.
 
-## 4. Installation et démarrage (Windows PowerShell)
+## 4. Installation et démarrage
 
 ### 4.1 Prérequis et clonage
 
-- Python **3.12** (64 bits), Git et Docker Desktop avec Docker Compose en mode conteneurs Linux.
+- Python **3.12** (64 bits), Git et Docker avec Docker Compose v2 (conteneurs Linux). Docker Desktop convient sous Windows et macOS ; sous Linux, Docker Engine avec le plugin Compose convient également.
 - Accès Internet pour les dépendances Python, les images Docker et les données UCI.
 - Accès autorisé au dépôt GitHub privé (invitation acceptée sur son propre compte GitHub).
 
-Ouvrir PowerShell et se placer dans le dossier qui accueillera le projet :
+Ouvrir un terminal (PowerShell sous Windows, Bash ou Zsh sous Linux/macOS) et se placer dans le dossier qui accueillera le projet :
 
-```powershell
+```shell
 git clone https://github.com/NongChris39/student-dropout-mlops.git
 cd student-dropout-mlops
 ```
 
-Sur un clone déjà téléchargé, se placer directement à sa racine (celle qui contient `docker-compose.yml`). Ouvrir Docker Desktop et attendre que le moteur soit disponible :
+Sur un clone déjà téléchargé, se placer directement à sa racine (celle qui contient `docker-compose.yml`). Démarrer Docker (Docker Desktop ou le moteur Docker sous Linux) et attendre qu'il soit disponible :
 
-```powershell
+```shell
 docker version
 docker compose version
 docker compose ls
@@ -86,21 +86,38 @@ Si une autre installation de ce projet tourne, arrêter ses conteneurs depuis so
 
 ### 4.2 Environnement Python et configuration
 
-À la racine du clone neuf :
+À la racine du clone neuf, créer et activer un environnement Python 3.12 selon le système utilisé.
+
+**Windows (PowerShell)**
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+Copy-Item .env.example .env
+```
+
+Si PowerShell refuse l'activation de l'environnement en raison de sa politique de scripts, et si la politique de la machine l'autorise, exécuter `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, puis réessayer l'activation. Cette modification ne concerne que la session PowerShell en cours.
+
+**Linux / macOS (Bash ou Zsh)**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+cp .env.example .env
+```
+
+**Tous les systèmes**
+
+```shell
 python --version
 python -m pip install -r requirements.txt
 python -m pip check
-Copy-Item .env.example .env
 docker compose config --quiet
 ```
 
-La commande `python --version` doit afficher Python 3.12.x et `pip check` ne doit signaler aucun conflit. Si PowerShell refuse l'activation de l'environnement en raison de sa politique de scripts, et si la politique de la machine l'autorise, exécuter `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`, puis réessayer l'activation. Cette modification ne concerne que la session PowerShell en cours.
+La commande `python --version` doit afficher Python 3.12.x et `pip check` ne doit signaler aucun conflit. Avant le premier démarrage de Grafana, modifier `GRAFANA_PASSWORD` dans le fichier local `.env` (utilisateur par défaut : `admin`). Ne pas publier `.env`. L'installation des dépendances et la première construction Docker peuvent prendre quelques minutes.
 
-Avant le premier démarrage de Grafana, modifier `GRAFANA_PASSWORD` dans le fichier local `.env` (utilisateur par défaut : `admin`). Ne pas publier `.env`. L'installation des dépendances et la première construction Docker peuvent prendre quelques minutes.
+Les commandes Python et Docker des sections suivantes s'exécutent dans l'environnement activé, quel que soit le système. Les scénarios ont été validés sous Windows et dans GitHub Actions sous Linux ; macOS n'a pas fait l'objet d'un test spécifique.
 
 ### 4.3 Choisir un mode d'installation
 
@@ -113,7 +130,7 @@ Avant le premier démarrage de Grafana, modifier `GRAFANA_PASSWORD` dans le fich
 
 #### Option A — Tester les modèles préentraînés
 
-```powershell
+```shell
 python scripts/install.py --pretrained
 ```
 
@@ -123,7 +140,7 @@ Résultat : `reports/pretrained_import.json` (deux modèles importés et champio
 
 #### Option B — Reproduire l'entraînement complet
 
-```powershell
+```shell
 python scripts/install.py --train
 ```
 
@@ -133,47 +150,45 @@ La comparaison automatique avec `reports/model_v2/metrics.json` contrôle l'empr
 
 Pour refaire uniquement la comparaison après l'entraînement :
 
-```powershell
+```shell
 python -m src.reproducibility
 ```
 
-Si le téléchargement UCI est indisponible, récupérer le CSV officiel et ajouter `--csv "C:\chemin\data.csv"` à la commande d'installation choisie. Les données sont nécessaires même en mode préentraîné pour vérifier les performances et fournir les exemples Test à l'interface. Ne charger que les modèles de confiance fournis dans ce dépôt.
+Si le téléchargement UCI est indisponible, récupérer le CSV officiel et ajouter `--csv "chemin/vers/data.csv"` à la commande d'installation choisie. Les données sont nécessaires même en mode préentraîné pour vérifier les performances et fournir les exemples Test à l'interface. Ne charger que les modèles de confiance fournis dans ce dépôt.
 
 ### 4.4 Après l'installation
 
-Le terminal affiche les cinq URL locales. Laisser ce terminal ouvert pour maintenir l'interface HTML. Ouvrir un **deuxième terminal PowerShell** à la racine du même projet et activer son environnement :
+Le terminal affiche les cinq URL locales. Laisser ce terminal ouvert pour maintenir l'interface HTML. Ouvrir un **deuxième terminal** à la racine du même projet et activer son environnement avec la commande correspondant au système (section 4.2) :
 
-```powershell
-.\.venv\Scripts\Activate.ps1
+```shell
 docker compose ps
-Invoke-RestMethod http://localhost:8000/health
+python -c "import requests; print(requests.get('http://localhost:8000/health', timeout=10).json())"
 ```
 
 Résultat attendu : `status = ok`, `model_version = 2` avec l'option A, ou `model_version = 1` avec l'option B sur un registre neuf. Les quatre conteneurs doivent être démarrés. Dans MLflow (http://localhost:5000), ouvrir **Models → student-dropout** pour consulter les versions et l'alias `champion`.
 
 Pour consulter le rapport de l'installation choisie dans ce deuxième terminal :
 
-```powershell
+```shell
 # Option A : import des modèles historiques
-Get-Content reports/pretrained_import.json
+python -c "from pathlib import Path; print(Path('reports/pretrained_import.json').read_text(encoding='utf-8'))"
 # Option B : comparaison après réentraînement (exécuter seulement avec cette option)
-Get-Content reports/reproducibility.json
+python -c "from pathlib import Path; print(Path('reports/reproducibility.json').read_text(encoding='utf-8'))"
 ```
 
 Vérifier ensuite la prédiction et les métriques à la section 5.
 
 ### 4.5 Redémarrer une installation existante
 
-Ne pas exécuter de nouveau `install.py` pour un simple redémarrage. Depuis la racine du projet :
+Ne pas exécuter de nouveau `install.py` pour un simple redémarrage. Depuis la racine du projet, avec l'environnement Python activé (section 4.2) :
 
-```powershell
-.\.venv\Scripts\Activate.ps1
+```shell
 python scripts/start_services.py
 ```
 
 Ce lanceur démarre Docker Desktop sous Windows si nécessaire, attend les quatre services et lance l'interface HTML si elle n'est pas déjà disponible. Il ne réinstalle pas les dépendances, ne réentraîne pas de modèle et ne réalise pas de `git pull`. Les fichiers Test et le registre MLflow doivent déjà exister. Ctrl+C arrête la nouvelle instance de l'interface, mais laisse les conteneurs actifs.
 
-Si le démarrage automatique de Docker Desktop échoue, l'ouvrir manuellement. Si `docker version` répond mais que la détection du lanceur pose problème, utiliser `python scripts/start_services.py --skip-docker-check` (ou ajouter `--skip-docker-check` à la commande d'installation). En cas d'erreur, consulter `docker compose ps -a` et `docker compose logs --tail 50`.
+Si le démarrage automatique de Docker Desktop échoue, l'ouvrir manuellement. Sous Linux ou macOS, démarrer Docker manuellement si le moteur est arrêté. Si `docker version` répond mais que la détection du lanceur pose problème, utiliser `python scripts/start_services.py --skip-docker-check` (ou ajouter `--skip-docker-check` à la commande d'installation). En cas d'erreur, consulter `docker compose ps -a` et `docker compose logs --tail 50`.
 
 ## 5. Services, prédictions et monitoring
 
@@ -197,7 +212,7 @@ L'interface est **déjà démarrée** par `install.py` et `start_services.py`. O
 
 Pour relancer uniquement l'interface après son arrêt, avec FastAPI en cours d'exécution :
 
-```powershell
+```shell
 python scripts/student_demo.py
 ```
 
@@ -205,33 +220,27 @@ Ne pas lancer une deuxième instance sur le port 8766. Les exemples proviennent 
 
 ### 5.2 Vérifier directement l'API
 
-Exécuter dans le deuxième terminal, à la racine du projet et avec `.venv` activé :
+Exécuter dans le deuxième terminal, à la racine du projet et avec l'environnement `.venv` activé :
 
-```powershell
-Invoke-RestMethod http://localhost:8000/health
-Invoke-RestMethod http://localhost:8000/schema
-$payload = python -c "import pandas as pd; d=pd.read_csv('data/processed/test.csv'); print(d.drop(columns='Target').iloc[0].to_json())"
-Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType "application/json" -Body $payload
+```shell
+python -c "import requests; print(requests.get('http://localhost:8000/health', timeout=10).json())"
+python -c "import requests; print(requests.get('http://localhost:8000/schema', timeout=10).json())"
+python -c "import requests, pandas as pd; d=pd.read_csv('data/processed/test.csv'); r=requests.post('http://localhost:8000/predict', json=d.drop(columns='Target').iloc[0].to_dict(), timeout=20); r.raise_for_status(); print(r.json())"
 ```
 
 Le résultat contient `prediction` (0 ou 1), `probability` (score de décrochage de 0 à 1), `model_version` et `request_id`. Le seuil de décision est 0,5 ; le score n'a pas fait l'objet d'une validation de calibration. Une prédiction individuelle peut être incorrecte, même si le service fonctionne.
 
 Tester aussi le rejet d'un schéma incomplet :
 
-```powershell
-try {
-    Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType "application/json" -Body '{"age":-5}'
-} catch {
-    Write-Host "Code HTTP :" ([int]$_.Exception.Response.StatusCode)
-    Write-Host $_.ErrorDetails.Message
-}
+```shell
+python -c "import requests; r=requests.post('http://localhost:8000/predict', json={'age': -5}, timeout=20); print(r.status_code, r.json()); assert r.status_code == 422"
 ```
 
 Résultat attendu : HTTP 422. Les logs structurés et le dernier enregistrement de prédiction sont consultables avec :
 
-```powershell
+```shell
 docker compose logs --tail 20 api
-Get-Content reports/predictions.jsonl -Tail 1
+python -c "from pathlib import Path; print(Path('reports/predictions.jsonl').read_text(encoding='utf-8').splitlines()[-1])"
 ```
 
 ### 5.3 Alimenter Prometheus et Grafana
@@ -240,9 +249,9 @@ Après une installation neuve, les métriques de prédiction ou de performance p
 
 Exécuter le replay de 100 observations Test pour calculer les performances du modèle effectivement servi et générer du trafic :
 
-```powershell
+```shell
 python -m src.replay --limit 100
-Get-Content reports/production_metrics.json
+python -c "from pathlib import Path; print(Path('reports/production_metrics.json').read_text(encoding='utf-8'))"
 ```
 
 Attendre la fin du replay puis environ 10 à 20 secondes (intervalle de collecte de 10 s). Ce replay sur un lot étiqueté n'est pas une évaluation indépendante sur une population réelle de production.
@@ -264,7 +273,7 @@ Les compteurs du processus API repartent de zéro après son redémarrage. Rejou
 
 Les ports sont liés à l'interface locale. Les prédictions détaillées (`reports/predictions.jsonl`), les données individuelles et la base MLflow restent locales. Seule l'archive contrôlée des deux modèles historiques est publiée dans Git.
 
-## 6. Résultats validés localement (16 décembre 2026)
+## 6. Résultats validés localement
 
 Deux campagnes de six configurations chacune ont été réalisées. Les modèles retenus sont deux Random Forest à 150 arbres. La V2 limite la profondeur à 15 et fixe `min_samples_leaf=2`, contre une profondeur illimitée et une observation par feuille pour la V1.
 
@@ -288,10 +297,10 @@ Rapports historiques : `reports/model_v1/`, `reports/model_v2/` et `reports/roll
 
 ### Tester la dérive simulée
 
-```powershell
+```shell
 python -m src.drift
-Get-Content reports/drift_summary.json
-Invoke-Item reports/drift.html
+python -c "from pathlib import Path; print(Path('reports/drift_summary.json').read_text(encoding='utf-8'))"
+python -c "import webbrowser; from pathlib import Path; webbrowser.open(Path('reports/drift.html').resolve().as_uri())"
 ```
 
 La commande simule une baisse de quatre points des notes moyennes des deux semestres, bornée à zéro. Sur les données historiques, le résultat attendu est `dataset_drift: true` et 2 variables sur 36 en dérive (5,56 %).
@@ -300,10 +309,10 @@ La commande simule une baisse de quatre points des notes moyennes des deux semes
 
 Après avoir généré des prédictions (section 5.3) :
 
-```powershell
+```shell
 python -m src.drift --predictions reports/predictions.jsonl
-Get-Content reports/drift_summary.json
-Invoke-Item reports/drift.html
+python -c "from pathlib import Path; print(Path('reports/drift_summary.json').read_text(encoding='utf-8'))"
+python -c "import webbrowser; from pathlib import Path; webbrowser.open(Path('reports/drift.html').resolve().as_uri())"
 ```
 
 Ce rapport compare les requêtes enregistrées à Train ; les résultats dépendent des profils transmis. Les rapports HTML et JSON sont générés dans `reports/` et chaque exécution remplace les rapports de dérive courants. Les dossiers historiques conservent les différents scénarios validés.
@@ -324,13 +333,13 @@ En cas d'alerte, vérifier les données, les variables affectées et les perform
 
 Les hyperparamètres sont regroupés en tête de `src/training.py`. Avec MLflow démarré, pour entraîner une nouvelle version candidate sur les données préparées (sans changer le champion) :
 
-```powershell
+```shell
 python -m src.training
 ```
 
 Pour rafraîchir les données et réexécuter le pipeline sans promotion :
 
-```powershell
+```shell
 python -m src.pipeline --refresh
 ```
 
@@ -340,17 +349,17 @@ La source étant statique, le rafraîchissement peut ne rien changer. Sauvegarde
 
 Après installation avec l'option A, le champion est V2 et les deux versions sont présentes dans MLflow. Revenir à V1, contrôler son service, puis restaurer V2 :
 
-```powershell
+```shell
 python -m src.registry 1
 docker compose restart api
 docker compose up -d --wait api
-Invoke-RestMethod http://localhost:8000/health
+python -c "import requests; print(requests.get('http://localhost:8000/health', timeout=10).json())"
 python -m src.replay --limit 100
 
 python -m src.registry 2
 docker compose restart api
 docker compose up -d --wait api
-Invoke-RestMethod http://localhost:8000/health
+python -c "import requests; print(requests.get('http://localhost:8000/health', timeout=10).json())"
 python -m src.replay --limit 100
 ```
 
@@ -364,8 +373,8 @@ Le rollback local vers V1 a reproduit les cinq métriques du premier replay. La 
 - DVC : suivi du CSV brut (`data/raw/data.csv.dvc`). Le cache est local; aucun remote DVC n'a été configuré.
 - MLflow : paramètres, métriques, artefacts et versions des modèles. Le manifeste SHA-256 relie les expériences aux données. Les expériences initiales précèdent le premier commit Git; la traçabilité du commit ne peut pas être reconstituée rétroactivement.
 
-```powershell
-Get-FileHash data/raw/data.csv -Algorithm SHA256
+```shell
+python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('data/raw/data.csv').read_bytes()).hexdigest())"
 dvc add data/raw/data.csv
 dvc status
 ```
@@ -378,15 +387,15 @@ Notebook d'exploration : `notebooks/01_exploration.ipynb`. Sélectionner le noya
 
 Avec `.venv` activé, depuis la racine du projet :
 
-```powershell
+```shell
 python -m ruff check src tests
 python -m pytest --cov=src --cov-report=term --cov-report=html --cov-fail-under=50
-Invoke-Item htmlcov/index.html
+python -c "import webbrowser; from pathlib import Path; webbrowser.open(Path('htmlcov/index.html').resolve().as_uri())"
 ```
 
 Le seuil de couverture configuré dans la CI est de 50 %. Les avertissements de dépendances n'empêchent pas la réussite des tests. Les modules d'orchestration sont également vérifiés par les tests d'intégration dans GitHub Actions.
 
-**Dernière validation complète des deux modes : 17 décembre 2026 (heure du Québec).** [Consulter l'exécution CI/CD du commit `372972f`](https://github.com/NongChris39/student-dropout-mlops/actions/runs/50210353617).
+**Dernière validation complète des deux modes.** [Consulter l'exécution CI/CD du commit `372972f`](https://github.com/NongChris39/student-dropout-mlops/actions/runs/50210353617).
 
 | Indicateur | Résultat observé |
 |---|---:|
@@ -412,7 +421,7 @@ Les runners GitHub hébergés servent d'environnement de test éphémère ; les 
 
 Arrêter l'interface utilisateur avec Ctrl+C dans le terminal du lanceur, puis arrêter les conteneurs à la racine du projet :
 
-```powershell
+```shell
 docker compose down
 ```
 
