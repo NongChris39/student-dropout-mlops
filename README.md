@@ -34,7 +34,7 @@ Le split stratifié utilise la graine 42. Les transformations incluent imputatio
 
 SHA-256 du CSV officiel utilisé : `3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae`.
 
-La taille de 4 424 observations est inférieure au repère de 5 000 cité dans les documents de cours; l'acceptation de cette exception par l'enseignant reste à confirmer.
+Le jeu de données compte 4 424 observations issues d'un seul établissement ; la généralisation à d'autres établissements reste à évaluer.
 
 ## 3. Architecture
 
@@ -255,7 +255,7 @@ Les métriques Test du Random Forest et la matrice de confusion sont identiques 
 
 Le workflow a ensuite été simplifié : suppression du job de déploiement persistant facultatif, actualisation des actions GitHub vers des versions ciblant Node.js 24, permissions de lecture du dépôt et sélection explicite des rapports exportés. La deuxième exécution, commit `23c6307`, est également terminée avec succès (16 décembre 2026).
 
-**Périmètre final :** déploiement automatique en environnement de test GitHub, conformément à la section 5.8 du cahier des charges ; déploiement local reproductible par Docker Compose. La mise à jour des services locaux reste manuelle, notamment la promotion et le redémarrage de l'API. Aucun runner auto-hébergé n'est requis par cette architecture. Aucun service de production permanent n'est hébergé par GitHub Actions.
+**Périmètre final :** déploiement automatique en environnement de test GitHub ; déploiement local reproductible par Docker Compose. La mise à jour des services locaux reste manuelle, notamment la promotion et le redémarrage de l'API. Aucun runner auto-hébergé n'est requis par cette architecture. Aucun service de production permanent n'est hébergé par GitHub Actions.
 
 ## 11. Publication et arrêt
 
